@@ -1,0 +1,153 @@
+# ===========================================
+# 🧮 Advanced Multi-Function Calculator
+# Author: THE RAHUL CHAUHAN
+# Platform: Google Colab
+# ===========================================
+
+from fractions import Fraction
+import sympy as sp
+import ipywidgets as widgets
+from IPython.display import display, clear_output
+
+# ---------- Core Functions ----------
+def solve_proportion(a, b, c):
+    """Solve for d in a/b = c/d"""
+    try:
+        if a == 0 or b == 0:
+            return "❌ Denominator cannot be zero"
+        d = (b * c) / a
+        return f"d = {d}"
+    except Exception as e:
+        return f"Error: {e}"
+
+def solve_for_x(equation):
+    """Solve for x in equations like '2*x + 3 = 7' """
+    x = sp.Symbol('x')
+    try:
+        left, right = equation.split('=')
+        sol = sp.solve(sp.Eq(eval(left), eval(right)), x)
+        return f"x = {sol}"
+    except Exception as e:
+        return f"Error: {e}"
+
+def factor_square_root(n):
+    try:
+        n = float(n)
+        return str(sp.sqrt(n).simplify())
+    except Exception as e:
+        return f"Error: {e}"
+
+def decimal_to_fraction_and_percent(decimal):
+    try:
+        dec = float(decimal)
+        fraction = Fraction(dec).limit_denominator()
+        percent = dec * 100
+        return f"Fraction: {fraction}, Percent: {percent:.2f}%"
+    except Exception as e:
+        return f"Error: {e}"
+
+def fraction_to_decimal_and_percent(fraction_str):
+    try:
+        fraction = Fraction(fraction_str)
+        decimal = float(fraction)
+        percent = decimal * 100
+        return f"Decimal: {decimal}, Percent: {percent:.2f}%"
+    except Exception as e:
+        return f"Error: {e}"
+
+def percent_to_decimal_and_fraction(percent):
+    try:
+        percent = float(percent)
+        decimal = percent / 100
+        fraction = Fraction(decimal).limit_denominator()
+        return f"Decimal: {decimal}, Fraction: {fraction}"
+    except Exception as e:
+        return f"Error: {e}"
+
+# ---------- Interactive UI ----------
+def run_calculator():
+    calc_type = widgets.Dropdown(
+        options=[
+            "Solve Proportion (a/b = c/d)",
+            "Solve for x in equation",
+            "Factor Square Root",
+            "Decimal → Fraction & Percent",
+            "Fraction → Decimal & Percent",
+            "Percent → Decimal & Fraction"
+        ],
+        description='Select:',
+        style={'description_width': 'initial'},
+        layout=widgets.Layout(width='60%')
+    )
+
+    input1 = widgets.Text(description='Input 1:')
+    input2 = widgets.Text(description='Input 2:')
+    input3 = widgets.Text(description='Input 3:')
+    output = widgets.Output()
+    button = widgets.Button(description="Calculate", button_style='success')
+
+    def on_button_clicked(b):
+        output.clear_output()
+        with output:
+            choice = calc_type.value
+            if choice == "Solve Proportion (a/b = c/d)":
+                try:
+                    a = float(input1.value)
+                    b = float(input2.value)
+                    c = float(input3.value)
+                    print(solve_proportion(a, b, c))
+                except:
+                    print("Enter valid numbers for a, b, c.")
+            elif choice == "Solve for x in equation":
+                print(solve_for_x(input1.value))
+            elif choice == "Factor Square Root":
+                print(factor_square_root(input1.value))
+            elif choice == "Decimal → Fraction & Percent":
+                print(decimal_to_fraction_and_percent(input1.value))
+            elif choice == "Fraction → Decimal & Percent":
+                print(fraction_to_decimal_and_percent(input1.value))
+            elif choice == "Percent → Decimal & Fraction":
+                print(percent_to_decimal_and_fraction(input1.value))
+
+    def update_fields(change):
+        input1.value = input2.value = input3.value = ""
+        input1.description = input2.description = input3.description = ""
+        input1.layout.display = input2.layout.display = input3.layout.display = 'none'
+        if calc_type.value == "Solve Proportion (a/b = c/d)":
+            input1.description, input2.description, input3.description = "a", "b", "c"
+            input1.layout.display = input2.layout.display = input3.layout.display = 'block'
+        elif calc_type.value == "Solve for x in equation":
+            input1.description = "Equation (e.g. 2*x + 3 = 7)"
+            input1.layout.display = 'block'
+        elif calc_type.value == "Factor Square Root":
+            input1.description = "Number"
+            input1.layout.display = 'block'
+        elif calc_type.value == "Decimal → Fraction & Percent":
+            input1.description = "Decimal"
+            input1.layout.display = 'block'
+        elif calc_type.value == "Fraction → Decimal & Percent":
+            input1.description = "Fraction (e.g. 3/4)"
+            input1.layout.display = 'block'
+        elif calc_type.value == "Percent → Decimal & Fraction":
+            input1.description = "Percent (without %)"
+            input1.layout.display = 'block'
+
+    calc_type.observe(update_fields, names='value')
+    button.on_click(on_button_clicked)
+    update_fields(None)
+
+    display(calc_type, input1, input2, input3, button, output)
+
+# ---------- Auto-Tests ----------
+def run_tests():
+    print("🔍 Running Tests...")
+    print("Proportion Test:", solve_proportion(2, 3, 4))
+    print("Solve for x Test:", solve_for_x("2*x + 3 = 7"))
+    print("Square Root Test:", factor_square_root(50))
+    print("Decimal→Fraction Test:", decimal_to_fraction_and_percent(0.75))
+    print("Fraction→Decimal Test:", fraction_to_decimal_and_percent("3/4"))
+    print("Percent→Decimal Test:", percent_to_decimal_and_fraction(75))
+    print("✅ All tests executed!")
+
+# Run the interactive UI
+run_calculator()
